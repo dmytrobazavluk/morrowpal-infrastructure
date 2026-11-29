@@ -52,6 +52,10 @@ assert_environment() {
         || fail "Unexpected integration exchange audience"
     [[ "$MORROWPAL_INTEGRATION_API_AUDIENCE" == "urn:morrowpal:$expected_environment:api" ]] \
         || fail "Unexpected integration API audience"
+    [[ "$MORROWPAL_ADMIN_INTEGRATION_EXCHANGE_AUDIENCE" == "urn:morrowpal:$expected_environment:admin-integration-exchange" ]] \
+        || fail "Unexpected admin integration exchange audience"
+    [[ "$MORROWPAL_ADMIN_INTEGRATION_API_AUDIENCE" == "urn:morrowpal:$expected_environment:admin-api" ]] \
+        || fail "Unexpected admin integration API audience"
 
     [[ "$MORROWPAL_AWS_REGION" == "$expected_region" ]] || fail "Unexpected AWS Region"
     [[ "$MORROWPAL_ECR_REGISTRY" == "$expected_registry" ]] || fail "Unexpected ECR registry"

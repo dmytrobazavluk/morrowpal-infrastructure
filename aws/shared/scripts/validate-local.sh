@@ -99,6 +99,8 @@ reject_environment_default() {
 
 main() {
     local cleanup_command
+    local environment
+    local environment_render
     local expected_staging_value
     local prod_envoy_file
     local forbidden_value
@@ -229,6 +231,23 @@ main() {
     printf 'Rendering production and staging Compose configurations...\n'
     prod_render="$(render_compose "$prod_compose_env_file")"
     staging_render="$(render_compose "$staging_compose_env_file")"
+
+    for environment in prod staging; do
+        if [[ "$environment" == prod ]]; then
+            environment_render="$prod_render"
+        else
+            environment_render="$staging_render"
+        fi
+        jq --exit-status --arg environment "$environment" '
+            [.services["backend-api-blue"], .services["backend-api-green"]] | all(
+                .environment.APP_AUTH_ADMIN_INTEGRATION_EXCHANGE_AUDIENCE == ("urn:morrowpal:" + $environment + ":admin-integration-exchange") and
+                .environment.APP_AUTH_ADMIN_INTEGRATION_API_AUDIENCE == ("urn:morrowpal:" + $environment + ":admin-api") and
+                .environment.APP_AUTH_ADMIN_INTEGRATION_MAX_TOKEN_TTL_SECONDS == "900" and
+                .environment.APP_AUTH_ADMIN_INTEGRATION_EXCHANGE_REQUESTS_PER_MINUTE == "60"
+            )
+        ' <<<"$environment_render" >/dev/null \
+            || fail "Admin integration configuration is missing from $environment API services"
+    done
 
     jq --exit-status '.services.mysql.image | test("^mysql:8\\.4\\.[0-9]+@sha256:[0-9a-f]{64}$")' \
         <<<"$prod_render" >/dev/null || fail "MySQL must pin an 8.4 patch version and digest"

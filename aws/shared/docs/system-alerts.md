@@ -87,7 +87,7 @@ and deletion actions and confirm any newly added email subscriptions.
 ## Verify
 
 In a test environment, exercise each event once and confirm that the team inbox
-receives the expected subject and IDs: account created, request created,
+receives the expected subject and IDs: account created, request created, request cancelled,
 request dispatched, request accepted, request denied, reply created, reply
 dispatched, report created, block created, and account deleted. A report that
 creates a block generates both report and block alerts. Updating a draft or
